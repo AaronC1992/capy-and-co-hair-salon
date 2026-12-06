@@ -184,6 +184,15 @@ npm run build
 
 318 automated tests in 21 files cover initialization, rendering, fine-strand editing, the head-curve hairline and scalp cover, the local per-point brush (locality, fixed roots, no stretching, sideways folding, tip lag and swing, bounded slip, frame-rate independence, saved poses), the gel comb (holding, laying hair along the traced line, the untouched hair before the touch, curls and bald scalp), the directional blow-dryer (swipe aiming, the wind cone and its edges, per-segment bending that keeps strand lengths, head-on folding, flapping, linear drying, frame-rate independence, stall handling, saved poses), the water sprayer and hanging wet hair (where the mist lands, soaking, rinsing, shaved scalp, hanging with fixed roots and unchanged lengths, staying out of the face, throttled pose updates that still settle exactly), hold-to-curl timing (including frame-rate independence), efficient strand painting, soap/rinsing, wetness, position-based cutting (including brushed and bent hair and cutting to bald), hold-to-grow and regrowing a bare scalp, floor-length hair (falling to the floor without leaving the picture, growing only at the tip, smooth drawing, cutting it where the scissors cross, and soaked hair lying along the floor), the 28 outfits (art, selection, per-friend looks, undo/reset), dye modes, rainbow, and glitter (painting, placing the sparkles along the lock, rinsing, shaving, and the scalp color), hats, glasses, headbands, and clips (placing anywhere, riding on the hair, dragging off, the 12-clip limit, the hat on short and long hair, moving a worn item and where it may stay), fake eyelashes and makeup (every style on every face, blinking along, saving, and undo), per-tool sounds and their spacing, the capybara's reactions (including pokes and tickles: the touch spots, a poke versus a press or a slide, rubbing versus dragging through, and each reaction's face), the floating halo, the photo booth (scenes, sticker placing, dragging, and peeling, drawing order, picture validation), gesture undo, character isolation, deformed-hair picking, older-save migration (including single accessories becoming hats and clips), shape, outfit, accessory, and scene validation, storage failure handling, and gallery snapshots. Performance/PWA tests also verify capability fallbacks, corrupt graphics preferences, 30/60 FPS pacing on different refresh rates, visibility suspension without catch-up, reduced SVG painting with unchanged styles, complete-release caching, cache-scope isolation, offline navigation, and install icon dimensions.
 
+### Browser tests
+
+```powershell
+npx playwright install chromium
+npm run test:e2e
+```
+
+Playwright builds and previews the production game under its GitHub Pages path, then checks mobile touch styling and undo, gallery persistence across a reload, and offline reopening with the photo booth. The GitHub Pages workflow runs these checks before publishing.
+
 Browser verification and the real-device checklist are recorded in [Development status](docs/DEVELOPMENT_STATUS.md). See [Architecture](docs/ARCHITECTURE.md) for the interaction and persistence design.
 
 ## Current boundaries

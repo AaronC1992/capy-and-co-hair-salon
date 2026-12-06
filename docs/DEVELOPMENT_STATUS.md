@@ -123,7 +123,7 @@ Verification on an isolated production origin, without changing the normal game'
 
 The game is live at https://aaronc1992.github.io/capy-and-co-hair-salon/ from the public repository https://github.com/AaronC1992/capy-and-co-hair-salon.
 
-- Pages uses the **GitHub Actions** source. `.github/workflows/deploy.yml` runs on every push to `main` (and manually): `npm ci`, `npm test`, `npm run build`, then publishes `dist`. A failing test blocks the deployment.
+- Pages uses the **GitHub Actions** source. `.github/workflows/deploy.yml` runs on pushes to `main` and on manual dispatch. It installs dependencies, runs Vitest, and builds and previews the production game for Playwright before publishing `dist`. A failing test blocks the deployment.
 - `vite.config.ts` sets `base: './'` so the same build works under the `/capy-and-co-hair-salon/` subpath.
 - The README starts with a **Play now!** button (`docs/play-now.svg`) that links to the live game.
 - Verification: the first workflow run passed (build 14 s, deploy 12 s). The live page, JS, CSS and favicon return HTTP 200. In Chromium the live game loads with no console errors or failed requests, brushing across the hair changed 90 of its 195 strand paths, and the README button renders on GitHub and links to the game.
