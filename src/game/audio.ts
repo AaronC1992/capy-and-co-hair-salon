@@ -58,12 +58,22 @@ export class SalonAudio {
   private heard = new Map<Sound, number>()
   private step = 0
 
-  async play(sound: Sound = 'chime'): Promise<void> {
+  async unlock(): Promise<AudioContext | null> {
     if (typeof AudioContext === 'undefined') throw new Error('This browser does not support Web Audio.')
     this.context ??= new AudioContext()
     const context = this.context
-    if (context.state === 'suspended') await context.resume()
-    if (this.context !== context) return
+    try {
+      if (context.state !== 'running') await context.resume()
+    } catch (error) {
+      if (this.context !== context) return null
+      throw error
+    }
+    return context
+  }
+
+  async play(sound: Sound = 'chime'): Promise<void> {
+    const context = await this.unlock()
+    if (!context || this.context !== context) return
     const now = context.currentTime
     const last = this.heard.get(sound)
     if (last !== undefined && now - last < SOUND_GAPS[sound]) return

@@ -68,7 +68,7 @@ describe('application initialization and artwork', () => {
     expect(html).toContain('Style Cocoa')
     expect(html).toContain('Style Matcha')
     expect(html).toContain('Style Truffle')
-    expect(html).toContain('role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1">Nails</button>')
+    expect(html).toMatch(/role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1"><svg[^>]*>.*?<\/svg><span>Nails<\/span><\/button>/)
     expect(html).not.toMatch(/<img[^>]+https?:/)
   })
   it('draws painted nails on every paw and the shoes being worn, in the studio and in portraits, and bare paws by default', () => {
@@ -409,7 +409,7 @@ describe('dress-up outfits', () => {
 
   it('lists every clip, hat, pair of glasses, headband, lash, makeup, outfit and pair of shoes by name with its own picture, marking only what is being worn', () => {
     const look = { ...createLook('mochi'), outfit: 'wizard' as const, shoes: 'runners' as const, hat: 'party' as const, headband: 'bunny' as const, lashes: 'curly' as const, lipstick: 'gloss' as const }
-    const html = renderToStaticMarkup(<DressUpPanel look={look} name="Mochi" clip="daisy" onClip={() => {}} onWear={() => {}} dispatch={() => {}} />)
+    const html = renderToStaticMarkup(<DressUpPanel look={look} clip="daisy" onClip={() => {}} onWear={() => {}} dispatch={() => {}} />)
     const tiles = [...html.matchAll(/aria-pressed="(true|false)"[^>]*>[\s\S]*?<span class="tool-label">([^<]+)<\/span>/g)].map(([, pressed, label]) => [label, pressed === 'true'] as const)
     const wearables = [...HATS, ...GLASSES, ...HEADBANDS, ...LASHES, ...EYESHADOWS, ...BLUSHES, ...LIPSTICKS, ...SHOES].filter((item) => item !== 'none')
     const pairs = SHOES.filter((pair): pair is Exclude<Shoes, 'none'> => pair !== 'none')
@@ -439,7 +439,7 @@ describe('dress-up outfits', () => {
     const onClip = vi.fn()
     const onWear = vi.fn()
     const look = { ...createLook('mochi'), hat: 'crown' as const, blush: 'freckles' as const, shoes: 'clogs' as const }
-    const tiles = buttonsIn(DressUpPanel({ look, name: 'Mochi', clip: 'bow', onClip, onWear, dispatch }))
+    const tiles = buttonsIn(DressUpPanel({ look, clip: 'bow', onClip, onWear, dispatch }))
     tiles.forEach((tile) => tile.props.onClick())
     expect(onClip.mock.calls.map(([kind]) => kind)).toEqual([...CLIP_KINDS])
     expect(dispatch.mock.calls.map(([action]) => action)).toEqual([
@@ -457,10 +457,10 @@ describe('dress-up outfits', () => {
     expect(onWear).toHaveBeenCalledTimes(dispatch.mock.calls.length)
     const full = { ...look, clips: Array.from({ length: MAX_CLIPS }, (): Clip => ({ kind: 'star', x: 250, y: 400 })) }
     dispatch.mockClear()
-    buttonsIn(DressUpPanel({ look: full, name: 'Mochi', clip: 'bow', onClip, onWear, dispatch }))[1].props.onClick()
+    buttonsIn(DressUpPanel({ look: full, clip: 'bow', onClip, onWear, dispatch }))[1].props.onClick()
     expect(onClip).toHaveBeenLastCalledWith('daisy')
     expect(dispatch).not.toHaveBeenCalled()
-    expect(renderToStaticMarkup(<DressUpPanel look={full} name="Mochi" clip="bow" onClip={onClip} onWear={onWear} dispatch={dispatch} />)).toContain('Mochi has 12 clips! Drag one to the trash can to make room.')
+    expect(renderToStaticMarkup(<DressUpPanel look={full} clip="bow" onClip={onClip} onWear={onWear} dispatch={dispatch} />)).toContain('aria-label="Clip limit reached"')
   })
 })
 

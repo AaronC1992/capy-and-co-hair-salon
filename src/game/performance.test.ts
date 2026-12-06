@@ -15,12 +15,14 @@ describe('graphics capability hints and preferences', () => {
   })
 
   it('restores explicit overrides without accepting corrupt settings or changing game saves', () => {
-    const storage = { getItem: vi.fn(() => '{"quality":"high","limitFps":true}'), setItem: vi.fn() }
-    expect(loadGraphics(storage)).toEqual({ settings: { quality: 'high', limitFps: true }, error: null })
+    const storage = { getItem: vi.fn<() => string | null>(() => null), setItem: vi.fn() }
+    expect(loadGraphics(storage)).toEqual({ settings: { quality: 'high', limitFps: false }, error: null })
+    storage.getItem.mockReturnValue('{"quality":"auto","limitFps":true}')
+    expect(loadGraphics(storage)).toEqual({ settings: { quality: 'auto', limitFps: true }, error: null })
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
     for (const raw of ['null', '{}', '{"quality":"ultra","limitFps":false}', '{"quality":"low","limitFps":1}', 'broken']) {
       storage.getItem.mockReturnValue(raw)
-      expect(loadGraphics(storage)).toEqual({ settings: { quality: 'auto', limitFps: false }, error: expect.any(String) })
+      expect(loadGraphics(storage)).toEqual({ settings: { quality: 'high', limitFps: false }, error: expect.any(String) })
     }
     storage.getItem.mockImplementation(() => { throw new Error('Storage denied') })
     expect(loadGraphics(storage).error).toBeTruthy()

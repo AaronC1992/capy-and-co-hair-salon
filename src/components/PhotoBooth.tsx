@@ -31,6 +31,7 @@ interface ControlsProps {
 
 export function BoothControls({ look, scene, sticker, onScene, onSticker, onSound }: ControlsProps) {
   const tint = CHARACTERS.find((c) => c.id === look.character)!.backdrop
+  const full = scene.stickers.length >= MAX_STICKERS
   function choose(next: Partial<Scene>) {
     onScene({ ...scene, ...next })
     onSound('chime')
@@ -38,7 +39,7 @@ export function BoothControls({ look, scene, sticker, onScene, onSticker, onSoun
   // Picking a sticker sticks one on a free spot right away, and taps on the picture add more of it.
   function addSticker(kind: StickerKind) {
     onSticker(kind)
-    if (scene.stickers.length >= MAX_STICKERS) return
+    if (full) return
     onScene(placeSticker(scene, kind, nextStickerSpot(scene.stickers)))
     onSound('pop')
   }
@@ -52,7 +53,7 @@ export function BoothControls({ look, scene, sticker, onScene, onSticker, onSoun
     <section aria-label="Faces"><h3>Face</h3><div className="booth-grid">
       {tiles(FACES, (item) => scene.face === item, FACE_LABELS, (item) => <span className="face-icon" style={{ background: tint }}><Capybara look={look} mood={item} viewBox="160 215 180 130" aria-hidden="true" /></span>, (face) => choose({ face }))}
     </div></section>
-    <section aria-label="Stickers"><h3>Stickers</h3><div className="booth-grid">
+    <section aria-label="Stickers"><h3 className="option-heading">Stickers {full && <span className="capacity-mark" role="img" aria-label="Sticker limit reached"><Icon name="full" size={18} /></span>}</h3><div className="booth-grid">
       {tiles(STICKER_KINDS, (item) => sticker === item, STICKER_LABELS, (item) => <StickerIcon kind={item} />, addSticker)}
     </div>
     <button className="text-button" disabled={scene.stickers.length === 0} onClick={() => choose({ stickers: [] })}><Icon name="trash" size={17} /> Clear stickers</button></section>
@@ -127,7 +128,6 @@ export function PhotoBooth({ look, name, scene, onScene, onSound, onSnap }: Boot
         {snapping && <div className="booth-flash" aria-hidden="true" />}
       </div>
       <button className="primary-button snap-button" disabled={snapping} onClick={snap}><Icon name="camera" size={21} /> Snap! <Icon name="arrow" size={19} /></button>
-      <p className="booth-hint">{full ? `That's ${MAX_STICKERS} stickers! Drag one off the picture to make room.` : 'Tap the picture to add a sticker. Drag stickers to move them, or off the picture to peel them off.'}</p>
     </div>
     <BoothControls look={look} scene={scene} sticker={sticker} onScene={onScene} onSticker={setSticker} onSound={onSound} />
   </div>

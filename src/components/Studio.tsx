@@ -45,19 +45,6 @@ interface Props {
   active?: boolean
 }
 
-export const TOOL_HINTS: Record<Tool, string> = {
-  brush: 'Brush right where you touch! Hair stays where you leave it.',
-  comb: 'Trace a path with the comb! The hair lies along your line.',
-  snip: 'Drag to cut right where your finger goes. Cut down to the scalp to go bald!',
-  grow: 'Hold to grow! Slide to another patch of hair, even bare scalp.',
-  curl: 'Hold your finger on the hair. The longer you hold, the curlier it gets!',
-  crimp: 'Hold the crimper on the hair. The longer you hold, the zigzaggier it gets!',
-  soap: 'Rub on fluffy soap! Bubbles stay until you wash.',
-  wash: 'Hold and swipe to spray! Wet hair rinses clean and hangs straight down.',
-  blower: 'Hold and swipe! The air blows the hair around and makes it flap.',
-  color: 'Paint the hair! Try dipped tips, a fade, rainbow or glitter.',
-}
-
 // How the capybara reacts to each tool: soap tickles, water makes it squint, snips are a little surprising.
 const TOOL_MOODS: Record<Tool, Mood> = {
   brush: 'happy',
@@ -134,9 +121,6 @@ export function Studio({ look, tool, color, dye, decorating, clip, dispatch, onS
   const friend = CHARACTERS.find((c) => c.id === look.character)!
   const full = look.clips.length >= MAX_CLIPS
   const clipName = CLIP_LABELS[clip].toLowerCase()
-  const hint = !decorating ? TOOL_HINTS[tool]
-    : full ? 'That’s a lot of clips! Drag one to the trash can to make room.'
-      : `Tap anywhere on ${friend.name} to add a ${clipName}. Drag anything ${friend.name} is wearing to move it, or drop it in the trash can to take it off.`
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
   useEffect(() => {
     const current = gesture.current
@@ -617,8 +601,8 @@ export function Studio({ look, tool, color, dye, decorating, clip, dispatch, onS
   return <section ref={panelRef} data-rendering={rendering} data-fps={fps} className={`studio-panel tool-${tool} ${decorating ? 'decorating' : ''}`} aria-label="Interactive hair studio">
     <SalonRoom />
     <div className="studio-actions">
-      <button className="round-button" title="Undo last change" aria-label="Undo last change" disabled={!canUndo} onClick={() => restore('undo')}><Icon name="undo" /></button>
-      <button className="round-button" title="Start this look again (you can undo)" aria-label="Reset this look" onClick={() => restore('reset')}><Icon name="reset" /></button>
+      <button className="round-button" aria-label="Undo last change" disabled={!canUndo} onClick={() => restore('undo')}><Icon name="undo" /></button>
+      <button className="round-button" aria-label="Reset this look" onClick={() => restore('reset')}><Icon name="reset" /></button>
     </div>
     <Capybara
       look={look}
@@ -628,7 +612,8 @@ export function Studio({ look, tool, color, dye, decorating, clip, dispatch, onS
       data-testid="styling-canvas"
       role="group"
       tabIndex={0}
-      aria-label={decorating ? `${friend.name}. ${hint} Press Enter to add a ${clipName}.` : `${friend.name}'s hair. ${hint} Press Enter to apply to all hair.`}
+      aria-label={decorating ? `${friend.name}'s accessories` : `${friend.name}'s hair`}
+      aria-description={decorating ? `Press Enter to add a ${clipName}.` : 'Press Enter to apply the selected tool to all hair.'}
       mood={dragging && !decorating && !isReaction(mood) ? TOOL_MOODS[tool] : mood}
       beat={beat}
       hairOffsets={offsets}
@@ -691,10 +676,8 @@ export function Studio({ look, tool, color, dye, decorating, clip, dispatch, onS
         else styleAll()
       }}
     />
-    <div className="studio-tip"><Icon name="sparkles" size={17} /><span>{hint}</span></div>
-    {decorating && <div ref={trashRef} className={`trash-can ${lifted ? 'ready' : ''} ${binning ? 'over' : ''}`} data-testid="trash-can">
-      <Icon name="trash" size={24} />
-      <span>{binning ? 'Let go to take it off!' : 'Drop here to take off'}</span>
+    {decorating && <div ref={trashRef} className={`trash-can ${lifted ? 'ready' : ''} ${binning ? 'over' : ''}`} data-testid="trash-can" role="img" aria-label="Remove accessory drop zone">
+      <Icon name="trash" size={29} />
     </div>}
     {decorating
       ? <button className="all-hair-button" disabled={!isDressed(look)} onClick={() => { dispatch({ type: 'undress' }); reactToStyling() }}><Icon name="trash" size={17} /> Take it all off</button>

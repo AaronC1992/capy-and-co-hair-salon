@@ -11,14 +11,13 @@ import { Icon } from './Icon'
 export function PolishPalette({ color, onColor }: { color: Polish | null; onColor: (color: Polish | null) => void }) {
   return <div className="color-panel">
     <h3>Nail polish</h3>
-    <p>Pick a color, then tap a nail for a dot or drag for a stripe!</p>
     <div className="polish-grid" role="group" aria-label="Polish colors">
       {(Object.keys(POLISHES) as Polish[]).map(name => <button key={name} className={`tool-button polish-color ${color === name ? 'selected' : ''}`} aria-pressed={color === name} onClick={() => onColor(name)}>
         <svg width="26" height="31" viewBox="0 0 26 34" aria-hidden="true"><rect x="9" y="1" width="8" height="12" rx="2" fill="#6d615e" /><rect x="3" y="12" width="20" height="20" rx="6" fill={POLISHES[name]} stroke="#897970" strokeWidth="1.3" /><path d="M7 23v-5l2-2" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" /></svg>
         <span>{name}</span>
       </button>)}
     </div>
-    <button className={`tool-button polish-remover ${color === null ? 'selected' : ''}`} aria-pressed={color === null} onClick={() => onColor(null)}>Polish remover</button>
+    <button className={`tool-button polish-remover ${color === null ? 'selected' : ''}`} aria-pressed={color === null} onClick={() => onColor(null)}><Icon name="remover" size={26} /> Polish remover</button>
   </div>
 }
 
@@ -83,7 +82,7 @@ export function NailStudio({ look, color, canUndo, dispatch, onPaint }: Props) {
   }
   function finish() { gesture.current = null; setBrush(null) }
   return <section className="studio-panel nail-studio" aria-label="Nail painting studio">
-    <header><span className="eyebrow">THE POLISH BAR</span><h2>{friend.name}'s nail studio</h2></header>
+    <header><h2>{friend.name}'s nail studio</h2></header>
     <div className="studio-actions"><button className="round-button" aria-label="Undo last change" disabled={!canUndo} onClick={() => { finish(); dispatch({ type: 'undo' }) }}><Icon name="undo" /></button></div>
     <div className="paw-picker" role="group" aria-label="Choose a paw">{PAWS.map(item => <button key={item} aria-pressed={paw === item} onClick={() => { finish(); setDetail(-1); setPaw(item) }}>{item}</button>)}</div>
     <div className="nail-brush-controls">

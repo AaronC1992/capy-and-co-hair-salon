@@ -49,6 +49,55 @@ test('keeps a photo in the gallery after reloading', async ({ page }) => {
   await expect(savedPhoto).toBeVisible()
 })
 
+test('shows tool pictures and opens the illustrated guide on demand', async ({ page }) => {
+  await page.goto('./')
+  await expect(page.getByRole('tablist', { name: 'Tool categories' }).locator('svg')).toHaveCount(4)
+  const guide = page.getByRole('dialog', { name: 'How to play' })
+  await expect(guide).toBeHidden()
+
+  await page.getByRole('button', { name: 'How to play' }).click()
+  await expect(guide.getByRole('img')).toHaveCount(4)
+  await expect(guide).toHaveText('How to play')
+  await guide.getByRole('button', { name: 'Close dialog' }).click()
+  await expect(page.getByRole('button', { name: 'How to play' })).toBeFocused()
+})
+
+test('starts with sound and high graphics, then remembers muting and low graphics', async ({ page }) => {
+  await page.addInitScript(() => {
+    const start = AudioScheduledSourceNode.prototype.start
+    AudioScheduledSourceNode.prototype.start = function (when) {
+      start.call(this, when)
+      const dataset = document.documentElement.dataset
+      dataset.soundsPlayed = String(Number(dataset.soundsPlayed ?? 0) + 1)
+      dataset.audioState = this.context.state
+    }
+  })
+  await page.goto('./')
+  const game = page.locator('.game')
+  const soundOn = page.getByRole('button', { name: 'Turn sound off' })
+  const soundOff = page.getByRole('button', { name: 'Turn sound on' })
+  await expect(game).toHaveAttribute('data-graphics', 'high')
+  await expect(soundOn).toHaveAttribute('aria-pressed', 'true')
+
+  const documentRoot = page.locator('html')
+  await page.getByRole('button', { name: 'Style Biscuit' }).click()
+  await expect(documentRoot).toHaveAttribute('data-audio-state', 'running')
+  const soundsPlayed = await documentRoot.getAttribute('data-sounds-played')
+  await soundOn.click()
+  await page.getByRole('button', { name: 'Style Mochi' }).click()
+  await expect(documentRoot).toHaveAttribute('data-sounds-played', soundsPlayed!)
+
+  await page.getByRole('button', { name: 'Settings and install' }).click()
+  const quality = page.getByLabel('Graphics quality')
+  await expect(quality).toHaveValue('high')
+  await quality.selectOption('low')
+  await expect(game).toHaveAttribute('data-graphics', 'low')
+
+  await page.reload()
+  await expect(soundOff).toHaveAttribute('aria-pressed', 'false')
+  await expect(game).toHaveAttribute('data-graphics', 'low')
+})
+
 test('reopens offline and loads the photo booth from the cache', async ({ context, page }) => {
   await page.goto('./')
   await page.getByRole('button', { name: 'Settings and install' }).click()

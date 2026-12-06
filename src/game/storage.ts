@@ -40,7 +40,7 @@ export interface StoragePort { getItem(key: string): string | null; setItem(key:
 const LEGACY_CURL = 0.4
 
 export function freshSave(): SavedGame {
-  return { version: 3, active: 'mochi', looks: createLooks(), photos: [], sound: false }
+  return { version: 3, active: 'mochi', looks: createLooks(), photos: [], sound: true }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

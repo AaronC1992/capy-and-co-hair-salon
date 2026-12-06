@@ -6,6 +6,7 @@ import { CLIP_LABELS, GLASSES_LABELS, HAT_LABELS, HEADBAND_LABELS, WearableIcon 
 import { BLUSH_LABELS, EYESHADOW_LABELS, LASH_LABELS, LIPSTICK_LABELS, MakeupIcon } from './Makeup'
 import { OUTFIT_LABELS, OutfitIcon } from './Outfit'
 import { SHOE_LABELS, ShoeIcon } from './Shoes'
+import { Icon } from './Icon'
 
 interface Section<Slot> { slot: Slot; title: string; items: readonly string[]; labels: Record<string, string> }
 
@@ -23,14 +24,13 @@ const MAKEUP_SECTIONS: Section<MakeupSlot>[] = [
 
 interface Props {
   look: Look
-  name: string
   clip: ClipKind
   onClip: (clip: ClipKind) => void
   onWear: () => void
   dispatch: Dispatch<SalonAction>
 }
 
-export function DressUpPanel({ look, name, clip, onClip, onWear, dispatch }: Props) {
+export function DressUpPanel({ look, clip, onClip, onWear, dispatch }: Props) {
   const full = look.clips.length >= MAX_CLIPS
   // Picking a clip puts one on a free spot right away, and taps on the capybara add more of it.
   function addClip(kind: ClipKind) {
@@ -47,15 +47,14 @@ export function DressUpPanel({ look, name, clip, onClip, onWear, dispatch }: Pro
   function tiles(slot: WearSlot | MakeupSlot, items: readonly string[], labels: Record<string, string>) {
     return <div className="wear-grid">{items.filter((item) => item !== 'none').map((item) => {
       const worn = look[slot] === item
-      return <button key={item} className={`tool-button ${worn ? 'selected' : ''}`} aria-pressed={worn} title={worn ? 'Tap again to take it off' : undefined} onClick={() => wear(slot, item)}>
+      return <button key={item} className={`tool-button ${worn ? 'selected' : ''}`} aria-pressed={worn} onClick={() => wear(slot, item)}>
         {slot === 'hat' || slot === 'glasses' || slot === 'headband' ? <WearableIcon slot={slot} item={item} /> : <MakeupIcon slot={slot} item={item} />}
         <span className="tool-label">{labels[item]}</span>
       </button>
     })}</div>
   }
   return <div className="accessory-panel">
-    <h3>Clips and cuties</h3>
-    <p>{full ? `${name} has ${MAX_CLIPS} clips! Drag one to the trash can to make room.` : `Pick one, then tap anywhere on ${name}. Drag clips, hats, glasses and headbands to move them, or drop them in the trash can to take them off.`}</p>
+    <h3 className="option-heading">Clips {full && <span className="capacity-mark" role="img" aria-label="Clip limit reached"><Icon name="full" size={18} /></span>}</h3>
     <div className="wear-grid" role="group" aria-label="Clips">{CLIP_KINDS.map((kind) =>
       <button key={kind} className={`tool-button ${clip === kind ? 'selected' : ''}`} aria-pressed={clip === kind} onClick={() => addClip(kind)}>
         <WearableIcon slot="clip" item={kind} /><span className="tool-label">{CLIP_LABELS[kind]}</span>
@@ -80,7 +79,7 @@ export function DressUpPanel({ look, name, clip, onClip, onWear, dispatch }: Pro
       <h3 className="accessory-heading">Shoes</h3>
       <div className="wear-grid">{SHOES.filter((pair) => pair !== 'none').map((pair) => {
         const worn = look.shoes === pair
-        return <button key={pair} className={`tool-button ${worn ? 'selected' : ''}`} aria-pressed={worn} title={worn ? 'Tap again to go barefoot' : undefined} onClick={() => wear('shoes', pair)}>
+        return <button key={pair} className={`tool-button ${worn ? 'selected' : ''}`} aria-pressed={worn} onClick={() => wear('shoes', pair)}>
           <ShoeIcon pair={pair} /><span className="tool-label">{SHOE_LABELS[pair]}</span>
         </button>
       })}</div>

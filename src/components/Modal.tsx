@@ -26,7 +26,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   }, [])
   return <dialog className="modal" ref={ref} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); closeRef.current() }} onClick={(event) => { if (event.target === event.currentTarget) onClose() }}>
     <div className="modal-inner">
-      <div className="modal-header"><div><span className="eyebrow">A LITTLE PLACE FOR BIG IMAGINATIONS</span><h2 id={titleId}>{title}</h2></div><button className="round-button" aria-label="Close dialog" onClick={onClose}><Icon name="close" /></button></div>
+      <div className="modal-header"><h2 id={titleId}>{title}</h2><button className="round-button" aria-label="Close dialog" onClick={onClose}><Icon name="close" /></button></div>
       {children}
     </div>
   </dialog>

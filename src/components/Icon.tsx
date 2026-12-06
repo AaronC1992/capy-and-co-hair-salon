@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 
-export type IconName = 'sparkles' | 'heart' | 'camera' | 'gallery' | 'undo' | 'reset' | 'sound' | 'muted' | 'close' | 'download' | 'trash' | 'arrow' | 'check' | 'brush' | 'comb' | 'snip' | 'grow' | 'curl' | 'crimp' | 'soap' | 'wash' | 'blower' | 'color' | 'help' | 'settings'
+export type IconName = 'sparkles' | 'heart' | 'camera' | 'gallery' | 'undo' | 'reset' | 'sound' | 'muted' | 'close' | 'download' | 'trash' | 'arrow' | 'check' | 'brush' | 'comb' | 'snip' | 'grow' | 'curl' | 'crimp' | 'soap' | 'wash' | 'blower' | 'color' | 'help' | 'settings' | 'dress' | 'polish' | 'remover' | 'tap' | 'full'
 
 const paths: Record<IconName, React.ReactNode> = {
   settings: <><path d="M4 6h16M4 12h16M4 18h16" /><circle cx="9" cy="6" r="2" fill="#f9f7f2" /><circle cx="16" cy="12" r="2" fill="#f9f7f2" /><circle cx="8" cy="18" r="2" fill="#f9f7f2" /></>,
@@ -17,18 +17,83 @@ const paths: Record<IconName, React.ReactNode> = {
   trash: <><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" /></>,
   arrow: <path d="M4 12h16m-6-6 6 6-6 6" />,
   check: <path d="m5 12 4 4L20 5" />,
-  brush: <><path fill="#9ac5ad" d="M7 3h9a3 3 0 0 1 3 3v5a4 4 0 0 1-4 4h-1v6h-4v-6H9a4 4 0 0 1-4-4V6a3 3 0 0 1 2-3Z" /><path d="M9 6v5m3-5v5m3-5v5" /></>,
-  comb: <><rect fill="#c3d8a9" x="2.5" y="3" width="19" height="6" rx="2.5" /><path d="M5 9v10m3.5-10v11m3.5-11v11m3.5-11v11M19 9v10" /></>,
-  snip: <><circle fill="#f1aaa1" cx="6" cy="17" r="4" /><circle fill="#f1aaa1" cx="18" cy="17" r="4" /><path d="m8 14 9-12M16 14 7 2" /><circle cx="12" cy="9" r="1" fill="currentColor" /></>,
-  grow: <><path fill="#e5afc8" d="M9 3h6v6l5 8c1 2 0 4-3 4H7c-3 0-4-2-3-4l5-8Z" /><path d="M8 3h8M7 14h10m-5 1v4m-2-2h4" /></>,
-  curl: <><path fill="#edce87" d="m8 4 5-2 6 15-5 2Z" /><path d="m14 19 1 3M5 6c-7 5 7 5 0 11M12 5l4-2" /></>,
-  // A crimping iron: two ridged plates on a hinge, with a zigzag of crimped hair beside them.
-  crimp: <><path fill="#c9b6e4" d="M3 5h11a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H3Z" /><path fill="#b9a4d4" d="M3 13h11a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H3Z" /><path d="M5 7.5v1m3-1v1m3-1v1M5 15.5v1m3-1v1m3-1v1M16 8h2l1 4-1 4h-2" /><path d="m21 3-1.5 2 1.5 2-1.5 2 1.5 2-1.5 2 1.5 2-1.5 2 1.5 2" /></>,
-  soap: <><rect x="2" y="10" width="19" height="11" rx="5" fill="#efb7c3" /><path d="M7 14h9m-8 3h6" stroke="#b57c94" /><circle cx="7" cy="6" r="3" fill="#f4fffc" /><circle cx="16" cy="4" r="2" fill="#d8eff0" /><circle cx="20" cy="8" r="2.5" fill="#f4fffc" /></>,
-  blower: <><path d="m8 12 1 9h5l-2-10" fill="#b5a0d8" /><path d="M14 5 21 3v11l-7-2" fill="#bad9de" /><rect x="2" y="3" width="14" height="11" rx="5" fill="#9ccbd2" /><circle cx="7" cy="8.5" r="2" fill="#effcfc" /><path d="M11 21v2m12-17h1m-1 5h1" /></>,
-  wash: <><rect fill="#b2d3df" x="4" y="11" width="10" height="11" rx="3" /><path fill="#9ccbd2" d="M5 6.5h9.5L19 8.3v3.2H5Z" /><path d="M19 9.5h2M15 11.5l1 4.5h-2.2M22.7 7.2h.01M23 9.7h.01M22.7 12.2h.01" /><path fill="#effcfc" stroke="none" d="M9 15.2c-1.6 1.9-1.8 3.4 0 4.1 1.8-.7 1.6-2.2 0-4.1Z" /></>,
-  color: <><path fill="#b9a4d4" d="m15 2 7 7-10 10-7-7Z" /><path d="m5 12-3 3v7h7l3-3M13 4l7 7M3 18l3 3" /></>,
+  brush: <>
+    <path fill="#95c9ad" d="M12 1.5c4.8 0 7.5 3 7.5 7.5 0 3.5-2 6.1-5 7l.7 4.5a2.2 2.2 0 0 1-2.2 2.5h-2a2.2 2.2 0 0 1-2.2-2.5l.7-4.5c-3-.9-5-3.5-5-7 0-4.5 2.7-7.5 7.5-7.5Z" />
+    <ellipse cx="12" cy="9" rx="5" ry="5.2" fill="#e7f2df" strokeWidth="1.2" />
+    <path d="M10 6.5h.01m4 0h.01M8.8 9h.01M12 9h.01m3.2 0h.01M10 11.5h.01m4 0h.01" />
+  </>,
+  comb: <>
+    <path fill="#dfba73" d="M2 5Q12 2 22 5v5H2Z" />
+    <path d="M3 10v7m3-7v8m3-8v9m3-9v9m3-9v9m3-9v8m3-8v7" strokeWidth="1.4" />
+    <path d="M5 6.6q7-1.6 14 0" stroke="#fff0c4" strokeWidth="1.2" />
+  </>,
+  snip: <>
+    <path fill="#d9e8eb" d="M8 15 5 3c3 0 7 6 9 8l3 4-3 3-4-6Z" />
+    <path fill="#edf5f5" d="m7 15 4-5c3-4 6-7 8-7l-4 10-5 5Z" />
+    <circle cx="12" cy="11.2" r=".9" fill="currentColor" stroke="none" />
+    <circle cx="6.5" cy="18.4" r="3.9" fill="#ef969c" /><circle cx="17.5" cy="18.4" r="3.9" fill="#ef969c" />
+    <circle cx="6.5" cy="18.4" r="1.6" fill="#fffaf0" stroke="none" /><circle cx="17.5" cy="18.4" r="1.6" fill="#fffaf0" stroke="none" />
+  </>,
+  grow: <>
+    <path d="M9.8 6.5V3.7a2.2 2.2 0 0 1 4.4 0v2.8Z" fill="#4e6861" />
+    <rect x="8" y="6" width="8" height="3.7" rx="1.1" fill="#9dcbb6" />
+    <path d="M8.8 9.7c0 1.4-3.4 1.2-3.4 4v6.1a2.5 2.5 0 0 0 2.5 2.5h8.2a2.5 2.5 0 0 0 2.5-2.5v-6.1c0-2.8-3.4-2.6-3.4-4Z" fill="#dfa861" />
+    <rect x="7.8" y="12.8" width="8.4" height="6.7" rx="1.2" fill="#f4f1d3" stroke="none" />
+    <path d="M12 18v-3.8m-1.8 1.8 1.8-1.8 1.8 1.8" stroke="#4e7453" strokeWidth="1.4" />
+  </>,
+  curl: <>
+    <path d="M6 4C2 3 1 8 4 9s5-2 4-4C7 2 2 3 2 7c0 4 6 4 6 7 0 2.5-4 4-5 1" stroke="#aa6573" strokeWidth="1.55" />
+    <path d="m15 3 3-1 3 12-4 1-3-10a1.6 1.6 0 0 1 1-2Z" fill="#f3cf77" />
+    <path d="m17 14 4-1 1.5 6a2.4 2.4 0 0 1-4.6 1.2Z" fill="#a887b9" />
+    <path d="m15 5-2 2 2 8 3 1" strokeWidth="1.35" />
+  </>,
+  crimp: <>
+    <path d="m4.4 3-2 3 2.4 2.3-3 3 3 3L2 18l2.4 2.5" stroke="#a26779" />
+    <path d="m7 4 12 4q3 1 3 4.4 0 3.1-3 4.1l-12 3.6v-4.5l9-3.5-9-3.6Z" fill="#c6afe3" />
+    <path d="m7 8.5 1.5 2 2-.7 1.5 2 2-.7M7 15.5l1.5-2 2 .7 1.5-2 2 .7" strokeWidth="1.2" />
+    <circle cx="19" cy="12.1" r="1.1" fill="#fff4da" strokeWidth="1" />
+  </>,
+  soap: <>
+    <rect x="2.5" y="11" width="19" height="10.5" rx="4.5" fill="#e994a6" />
+    <path d="M3.5 16.7c0 1.6 1.6 3 3.6 3h9.8c2 0 3.6-1.4 3.6-3" stroke="#b5647c" strokeWidth="1.1" />
+    <path d="M7 14.8h10" stroke="#ffdbe1" />
+    <circle cx="7" cy="7" r="3.3" fill="#e4f5f7" strokeWidth="1.3" /><circle cx="14.4" cy="4.6" r="2.5" fill="#e4f5f7" strokeWidth="1.3" />
+    <circle cx="20" cy="8" r="1.6" fill="#fffaf0" strokeWidth="1.1" />
+  </>,
+  wash: <>
+    <path d="M6 7h7v4l2 4.4V20a2.5 2.5 0 0 1-2.5 2.5h-6A2.5 2.5 0 0 1 4 20v-4.6L6 11Z" fill="#ccecf1" />
+    <path d="M6 16q2-1 3.5 0t3.5 0v3H6Z" fill="#7fc7dc" stroke="none" />
+    <path d="M5 3.5h12V7h-4l-2 2H5Z" fill="#7bb6d7" /><path d="m14 7 1.3 3.5" strokeWidth="1.2" />
+    <path d="m19 4 2.5-1.1M19.5 6h3m-3.5 2 2.5 1.1" stroke="#3e839e" strokeWidth="1.3" />
+  </>,
+  blower: <>
+    <path d="m7 11 1 8h4l-.8-8Z" fill="#90c8b3" /><path d="M10 19v2l-2 1" strokeWidth="1.4" />
+    <path d="M6.5 4h5l6 1v7l-6 1h-5a4.5 4.5 0 0 1 0-9Z" fill="#87c4b9" />
+    <path d="M15 4.6 17.5 5v7l-2.5.4Z" fill="#577d73" />
+    <circle cx="6.7" cy="8.5" r="2.4" fill="#e7f4e9" strokeWidth="1.2" />
+    <path d="M20 5.2h2m-2 3.3h3m-3 3.3h2" stroke="#537380" strokeWidth="1.3" />
+  </>,
+  color: <>
+    <path d="M17.8 11.7H21a1.5 1.5 0 0 1 0 3h-3.2Z" fill="#a99acb" />
+    <path d="M2 12.6c.8 4.8 3.5 8.5 6.7 8.5h4.1c3.2 0 6-3.7 6.7-8.5Z" fill="#c8b6e5" />
+    <ellipse cx="10.75" cy="12.6" rx="8.75" ry="3.1" fill="#e189a6" />
+    <path d="m13.3 8.4 5.3-6.1a1.3 1.3 0 0 1 1.9 1.7L15 10Z" fill="#52675f" strokeWidth="1.25" />
+    <path d="m12.5 7.2 4.1 3.7-3.6 4-4.1-3.7Z" fill="#f2dcd1" strokeWidth="1.25" />
+    <path d="m10.1 9.9-1.2 1.3 4.1 3.7 1.2-1.3Z" fill="#b8557d" stroke="none" />
+    <path d="m11 9.4 2.2 2m-.9-3 2.2 2" strokeWidth=".85" />
+  </>,
   help: <><circle cx="12" cy="12" r="9" /><path d="M9 8a3 3 0 1 1 5 2c-2 1-2 2-2 3m0 4h.01" /></>,
+  dress: <><path fill="#efb7c3" d="M8 3h2l2 3 2-3h2l1 4-2 3 5 9c-4 2-12 2-16 0l5-9-2-3Z" /><path d="M9 10h6m-5 3-2 5m6-5 2 5" /></>,
+  polish: <><rect x="8" y="2" width="8" height="8" rx="2" fill="#806e79" /><rect x="5" y="10" width="14" height="12" rx="3" fill="#eea9c0" /><path d="M8 17v-3" stroke="#fffaf5" /></>,
+  remover: <>
+    <rect x="6" y="2" width="7" height="5" rx="1.4" fill="#aa8abe" />
+    <path d="M6.3 7h6.4l2 3v9.4a2.1 2.1 0 0 1-2 2.1H6.3a2.1 2.1 0 0 1-2-2.1V10Z" fill="#ddc9ec" />
+    <path d="M7 11h5m-5 2h4" stroke="#806d90" strokeWidth="1.2" />
+    <ellipse cx="17.8" cy="17.8" rx="4.5" ry="3.5" fill="#fffaf0" />
+    <path d="M16 17.7q1.7-1.4 3.3 0" stroke="#d8b2cc" strokeWidth="1.2" />
+  </>,
+  tap: <><path fill="#fff4df" d="M9 15V7a2 2 0 0 1 4 0v5l1-1a2 2 0 0 1 3 1 2 2 0 0 1 3 2v3c0 3-2 5-5 5h-2c-2 0-3-1-4-2l-4-5a2 2 0 0 1 3-2l1 1Z" /><path d="M5 7H3m4-4L5 1m10 3 2-2" /></>,
+  full: <><circle cx="12" cy="12" r="9" /><path d="M8 12h8m-4-4v8M6 6l12 12" /></>,
 }
 
 export function Icon({ name, size = 22, style }: { name: IconName; size?: number; style?: CSSProperties }) {

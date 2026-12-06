@@ -114,13 +114,12 @@ interface Props {
 export function UpdoPanel({ tie, onTie, onStyle, onLetDown }: Props) {
   return <section className="updo-panel" aria-label="Updos">
     <h3 className="accessory-heading">Updos</h3>
-    <p className="updo-note">Pick a hair tie, then tap a style. Changing the tie swaps the ones already in; No tie takes them out. Brush, curl and color it after; Shake it out springs the hair back the way it grows.</p>
     <div className="tie-row" role="group" aria-label="Hair tie">{HAIR_TIES.map((kind) =>
-      <button key={kind} className={`tie-button ${tie === kind ? 'selected' : ''}`} aria-pressed={tie === kind} aria-label={CLIP_LABELS[kind]} title={CLIP_LABELS[kind]} onClick={() => onTie(kind)}>
+      <button key={kind} className={`tie-button ${tie === kind ? 'selected' : ''}`} aria-pressed={tie === kind} aria-label={CLIP_LABELS[kind]} onClick={() => onTie(kind)}>
         <WearableIcon slot="clip" item={kind} />
       </button>,
     )}
-      <button className={`tie-button ${tie === null ? 'selected' : ''}`} aria-pressed={tie === null} aria-label="No tie" title="No tie" onClick={() => onTie(null)}>
+      <button className={`tie-button ${tie === null ? 'selected' : ''}`} aria-pressed={tie === null} aria-label="No tie" onClick={() => onTie(null)}>
         <svg className="wearable-icon" viewBox="-30 -30 60 60" aria-hidden="true" focusable="false">
           <ellipse rx="20" ry="11" fill="none" stroke="#c9c4b4" strokeWidth="5" strokeDasharray="6 5" />
           <path d="M-14 14 14-14" stroke="#b7657c" strokeWidth="3.5" strokeLinecap="round" />

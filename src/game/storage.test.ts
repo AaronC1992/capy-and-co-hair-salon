@@ -13,14 +13,14 @@ function memoryStorage(): StoragePort {
 afterEach(() => vi.restoreAllMocks())
 
 describe('local persistence', () => {
-  it('starts a fresh, silent salon when storage is empty', () => {
-    expect(loadGame(memoryStorage())).toEqual({ data: freshSave(), error: null })
+  it('starts a fresh salon with sound on when storage is empty', () => {
+    expect(loadGame(memoryStorage())).toEqual({ data: { ...freshSave(), sound: true }, error: null })
   })
   it('round-trips every friend, selection, gallery and sound setting', () => {
     const storage = memoryStorage()
     const data = freshSave()
     data.active = 'cocoa'
-    data.sound = true
+    data.sound = false
     Object.assign(data.looks.cocoa, { hat: 'crown', glasses: 'stars', headband: 'kitty', clips: [{ kind: 'heart', x: 290, y: 150, strand: 4, step: 10 }, { kind: 'butterfly', x: 250, y: 400 }] })
     data.looks.cocoa.hair[5] = { ...data.looks.cocoa.hair[5], bendX: 70, bendY: -45, soapy: true, wetness: 0.4, curl: 0.65, shape: Array.from({ length: 48 }, (_, slot) => slot / 3 - 5) }
     data.photos = addPhoto([], data.looks.cocoa, 'photo-1', '2026-01-01T12:00:00Z')

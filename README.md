@@ -56,7 +56,7 @@ Pages must be set to **Settings → Pages → Source: GitHub Actions**. Saved pi
 
 ## Performance, installation, and offline play
 
-Open **Settings** in the header to choose **Auto**, **Low**, **Medium**, or **High** graphics. Auto uses the processor, memory, and data-saving hints the browser shares; missing hints select Medium. Low is chosen for at most four reported processor threads, at most 4 GB of reported memory, or data-saving mode. High requires at least eight threads and 8 GB of memory. These are estimates, not hardware benchmarks; you can always override them.
+The game starts on **High** graphics. Open **Settings** in the header to choose **Auto**, **Low**, or **Medium**. When selected, Auto uses the processor, memory, and data-saving hints from the browser. It picks Low for at most four reported processor threads, at most 4 GB of reported memory, or data-saving mode. It picks High with at least eight threads and 8 GB of memory, and Medium in other cases.
 
 - **Low:** up to 30 FPS, one main hair stroke instead of three, fewer bubbles and spray effects, no decorative animation, and reduced shadows. All 65 strands, tools, colors, soap, outfits, and saved styles remain available.
 - **Medium:** up to 60 FPS with fewer highlights and particles.
@@ -91,11 +91,11 @@ Updates download in the background and wait until every game tab/window is close
 - **Picture perfect!:** opens the **Say capy!** photo booth. Choose a background (Studio, Beach day, Starry night, Garden, Rainbow, or Party), a frame (No frame, Snapshot, Hearts, Flowers, or Fancy gold), and a face (Smile, Happy, Giggle, or Wow!). Pick a sticker to add it, tap the picture to add more (up to 10), drag one to move it, or drag it off the picture to peel it off. **Snap!** flashes and saves the picture to My gallery. The booth keeps your choices for the next picture until you reload.
 - **Download:** export an 800 x 1000 PNG of the picture with its caption. Use a full browser; embedded IDE previews can block downloads.
 - **Reactions:** the capybara reacts to what you do: a happy smile for brushing, combing, growing, curling, coloring, and clipping on clips, a surprised look at a snip, giggles from soap, a squint under the sprayer and a shake to dry off after, and a breezy look in the blow-dryer. It also reacts to being touched anywhere the hair isn't: tap an eye and it flinches and squeezes that eye shut ("Hey!"), tap the nose and it sneezes ("Achoo!"), tap the belly and it jiggles ("Boing!"), and rub back and forth on an armpit or the belly to tickle it into a squirmy giggle ("Hee hee!"). Touching the hair always styles it instead. In Dress up, tapping an eye or the nose gets a reaction rather than a clip.
-- **Sound:** optional, initially off. Every tool has its own gentle synthesized sound (growing climbs a little scale), plus a pop for dressing up and stickers, a chime for choosing a friend or a booth background, frame, or face, and a camera shutter for **Snap!**, and a squeak, an achoo, a boing, and giggles for the reactions. Held tools are spaced out so they hum along instead of buzzing.
+- **Sound:** on by default. Sound effects play during interactions, and the speaker button in the header mutes them. Every tool has its own gentle sound, and the photo booth and capybara reactions have sounds too. Held tools space their sounds out.
 
 Keyboard support: Tab through controls, Enter/Space to activate. On the character, Enter/Space applies the current tool to all hair. Arrow keys/Home/End navigate the tool tabs. Escape closes a dialog.
 
-On narrow screens, scroll between the studio and the tools. Scroll outside the character to move the page; dragging the character is reserved for styling. How to play is the **?** button at the top of every screen.
+On narrow screens, scroll outside the character to move between the studio and tools. Dragging on the character styles it. The **?** button opens the illustrated play guide.
 
 ## Saving and privacy
 

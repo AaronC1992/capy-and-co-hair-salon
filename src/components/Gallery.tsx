@@ -38,9 +38,7 @@ function PhotoCard({ photo, onRemove }: { photo: Photo; onRemove: (id: string) =
 }
 
 export function Gallery({ photos, onRemove, onClose }: { photos: Photo[]; onRemove: (id: string) => void; onClose: () => void }) {
-  return <>
-    <p className="gallery-note">Your 12 most recent looks, kept in this browser. Download favorites to keep them forever.</p>
-    {photos.length === 0 ? <div className="empty-gallery"><Icon name="camera" size={56} /><h3>Your little wall of fame.</h3><p>Create a look, then tap “Picture perfect!” to pose for a picture.</p><button className="primary-button" onClick={onClose}>Let's make a masterpiece <Icon name="arrow" size={18} /></button></div>
-      : <div className="gallery-grid">{photos.map((photo) => <PhotoCard key={photo.id} photo={photo} onRemove={onRemove} />)}</div>}
-  </>
+  return photos.length === 0
+    ? <div className="empty-gallery"><Icon name="camera" size={56} /><h3>No photos yet</h3><button className="primary-button" onClick={onClose}><Icon name="brush" /> Back to the salon</button></div>
+    : <div className="gallery-grid">{photos.map((photo) => <PhotoCard key={photo.id} photo={photo} onRemove={onRemove} />)}</div>
 }

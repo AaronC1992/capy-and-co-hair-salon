@@ -22,7 +22,8 @@ import { usePwa } from './components/usePwa'
 
 const Gallery = lazy(() => import('./components/Gallery').then((module) => ({ default: module.Gallery })))
 const PhotoBooth = lazy(() => import('./components/PhotoBooth').then((module) => ({ default: module.PhotoBooth })))
-const MODAL_TITLES = { gallery: 'A gallery of good hair days.', help: 'Small paws. Endless possibilities.', booth: 'Say capy!', settings: 'Make yourself comfortable.' }
+const PlayGuide = lazy(() => import('./components/PlayGuide').then((module) => ({ default: module.PlayGuide })))
+const MODAL_TITLES = { gallery: 'A gallery of good hair days.', help: 'How to play', booth: 'Say capy!', settings: 'Make yourself comfortable.' }
 
 const browserStorage: StoragePort = {
   getItem: (key) => localStorage.getItem(key),
@@ -97,9 +98,14 @@ export default function App() {
     if (sound) void audio.play(effect).catch(soundFailure)
   }
 
+  function unlockSound() {
+    if (sound) void audio.unlock().catch(soundFailure)
+  }
+
   function toggleSound() {
     setAudioError(null)
-    if (!sound) void audio.play().catch(soundFailure)
+    if (sound) void audio.dispose().catch((error: unknown) => console.warn('Could not mute salon audio:', error))
+    else void audio.play().catch(soundFailure)
     setSound(!sound)
   }
 
@@ -134,7 +140,8 @@ export default function App() {
     playSound('pop')
   }
 
-  return <div className="game" data-graphics={graphics.quality} data-low-power={graphics.fps === 30}>
+  return <div className="game" data-graphics={graphics.quality} data-low-power={graphics.fps === 30}
+    onPointerUpCapture={unlockSound} onKeyDownCapture={(event) => { if (event.key === 'Enter' || event.key === ' ') unlockSound() }}>
     <header className="site-header">
       <a className="brand" href="./" aria-label="Capy and Co Hair Salon home"><span className="brand-mark"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M9 20C1 7 15 5 17 15m14 0C35 4 47 9 40 21" fill="#c6a77c" stroke="#56644c" strokeWidth="2" /><rect x="8" y="14" width="33" height="28" rx="12" fill="#dbbc93" stroke="#56644c" strokeWidth="2" /><path d="M16 29h17v8H16Z" fill="#ecd4ad" /><path d="M17 25h.1m15 0h.1m-12 7h.1m7 0h.1m-4 4h3" stroke="#56644c" strokeWidth="3" strokeLinecap="round" /><path d="M19 15c-5-8 4-11 5-4 1-9 10-7 6 2" fill="#99af8a" stroke="#56644c" strokeWidth="2" /></svg></span><span>capy <span className="brand-amp">&</span> co<span className="brand-period">.</span> <span className="brand-salon">hair salon</span><small>THE HAPPY LITTLE CAPYBARA SALON</small></span></a>
       <nav aria-label="Studio navigation">
@@ -160,22 +167,15 @@ export default function App() {
             ? <NailStudio key={state.active} look={look} color={polish} canUndo={state.history.length > 0} dispatch={dispatch} onPaint={() => playSound('pop')} />
             : <Studio look={look} tool={tool} color={color} dye={dye} decorating={tab === 'Dress up'} clip={clip} dispatch={dispatch} onStyle={playSound} canUndo={state.history.length > 0} graphics={graphics.quality} fps={graphics.fps} active={visible && modal === null} />}
         </div>
-        <Toolbox tab={tab} onTab={setTab} tool={tool} onTool={setTool} color={color} onColor={setColor} dye={dye} onDye={setDye} look={look} name={friend.name} clip={clip} onClip={setClip} polish={polish} onPolish={setPolish} tie={tie} onTie={chooseTie} onHairstyle={putHairUp} onLetDown={letDown} onWear={() => playSound('pop')} dispatch={dispatch} onPhoto={() => setModal('booth')} />
+        <Toolbox tab={tab} onTab={setTab} tool={tool} onTool={setTool} color={color} onColor={setColor} dye={dye} onDye={setDye} look={look} clip={clip} onClip={setClip} polish={polish} onPolish={setPolish} tie={tie} onTie={chooseTie} onHairstyle={putHairUp} onLetDown={letDown} onWear={() => playSound('pop')} dispatch={dispatch} onPhoto={() => setModal('booth')} />
       </div>
     </main>
     {notice && <div className="toast" role="status"><Icon name="check" size={18} />{notice}</div>}
-    {modal && <Modal title={MODAL_TITLES[modal]} onClose={() => setModal(null)}><Suspense fallback={<p className="gallery-note" role="status">Opening your salon...</p>}>
+    {modal && <Modal title={MODAL_TITLES[modal]} onClose={() => setModal(null)}><Suspense fallback={<p className="modal-loading" role="status">Opening your salon...</p>}>
       {modal === 'gallery' ? <Gallery photos={photos} onRemove={(id) => setPhotos((previous) => previous.filter((photo) => photo.id !== id))} onClose={() => setModal(null)} />
         : modal === 'booth' ? <PhotoBooth look={look} name={friend.name} scene={scene} onScene={setScene} onSound={playSound} onSnap={takePhoto} />
         : modal === 'settings' ? <Settings graphics={graphics} pwa={pwa} />
-        : <div className="help-content">
-          <div className="help-step"><span>1</span><div><h3>Meet your new bestie.</h3><p>Choose Mochi, Biscuit, Cocoa, Matcha, or Truffle. Each friend keeps their own look.</p></div></div>
-          <div className="help-step"><span>2</span><div><h3>A little snip. A little magic.</h3><p>Pick a tool, then use a finger, mouse, or pen. Keep dragging with Brush: hair stays where you leave it. Trace a line with the gel Comb and the hair lies along it. Drag Snip to cut that spot, all the way down to a bald patch if you like, or hold Grow to make an area longer or bring bare scalp back. Keep holding Grow and the hair grows all the way down to the floor! Hold Curl on the hair: the longer you hold, the curlier it gets. Hold Crimp for crisp zigzag waves instead; curling and crimping take turns, so one always replaces the other. “Do all the hair” styles it all at once. Under the tools, <strong>Updos</strong> put the hair up in one tap: pick a scrunchie, bobble, ribbon or claw clip, then a high, low, side or bubble ponytail, pigtails or low bunches, a top bun or space buns, a half-up bun, a braid, braided pigtails, a crown braid, a mohawk, or long and loose. The tie clips on where the hair is gathered, and you can still brush, curl, trim and color the style after. <strong>Shake it out</strong> springs the hair back the way it grows.</p></div></div>
-          <div className="help-step"><span>3</span><div><h3>Make it their own.</h3><p>Soap adds bubbles that stay until you Wash them off. Wash is a water sprayer: hold it on the hair and watch it get soaked, rinse clean and hang straight down. Hold and swipe with Blow-dry to whoosh the hair around. It flaps the way the air blows, dries the hair, and stays blown into a new shape! Paint with Color: whole locks, dipped tips or a fade, or go rainbow or glitter. Glitter sits on top of any color; painting a color over it brushes the glitter off again. In Dress up, choose an outfit, a pair of shoes, a hat, glasses and a headband, then tap anywhere on your friend to add clips. Drag a clip, hat, glasses or headband to move it, or drop it in the trash can to take it off. Use <strong>Take it all off</strong> to start fresh. Add fake eyelashes, eyeshadow, blush and lipstick for a glam look. In Nails, pick a paw and a polish, then tap a nail for a dot or drag for a stripe. Switch colors to draw a design on the same nail, zoom in with a fine brush for details, and use Polish remover to erase just where you brush. Poke an eye, boop the nose or the belly, or tickle an armpit to see what happens! Undo a change any time.</p></div></div>
-          <div className="help-step"><span>4</span><div><h3>Say capy!</h3><p>“Picture perfect!” opens the photo booth. Pick a background, a frame and a face, tap the picture to add stickers, then Snap! Your picture goes to My gallery, where you can download it to keep or print.</p></div></div>
-          <div className="parent-note"><h3>A note for grown-ups</h3><p>No ads, accounts, purchases, or tracking. Looks stay on this device and browser, not in the cloud. Clearing browser data clears the gallery. Download favorites first. Sound is optional.</p><p>Keyboard: Tab to controls, Enter or Space to use them. On the capybara, Enter styles all hair. Arrow keys switch tool tabs. Escape closes this window.</p></div>
-          <button className="primary-button" onClick={() => setModal(null)}>Let's play <Icon name="arrow" size={19} /></button>
-        </div>}
+        : <PlayGuide />}
     </Suspense></Modal>}
   </div>
 }

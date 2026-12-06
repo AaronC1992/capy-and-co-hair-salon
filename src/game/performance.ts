@@ -17,7 +17,7 @@ export function isGraphicsChoice(value: unknown): value is GraphicsChoice {
 }
 
 export function loadGraphics(storage: StoragePort): { settings: GraphicsSettings; error: string | null } {
-  const fallback: GraphicsSettings = { quality: 'auto', limitFps: false }
+  const fallback: GraphicsSettings = { quality: 'high', limitFps: false }
   try {
     const raw = storage.getItem(GRAPHICS_KEY)
     if (raw === null) return { settings: fallback, error: null }
@@ -27,7 +27,7 @@ export function loadGraphics(storage: StoragePort): { settings: GraphicsSettings
     return { settings: { quality: data.quality, limitFps: data.limitFps }, error: null }
   } catch (error) {
     console.warn('Could not load graphics settings:', error)
-    return { settings: fallback, error: 'Graphics settings could not load. Using Auto; your hairstyles are unchanged.' }
+    return { settings: fallback, error: 'Graphics settings could not load. Using High graphics.' }
   }
 }
 
