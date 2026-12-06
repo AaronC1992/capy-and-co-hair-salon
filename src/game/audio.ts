@@ -2,27 +2,33 @@ import type { Tool } from './model'
 
 // Every tool has its own little sound; the rest are for dressing up, taking pictures, the capybara being poked
 // or tickled, and everything else.
-export type Sound = Tool | 'pop' | 'shutter' | 'chime' | 'poke' | 'sneeze' | 'boing' | 'giggle'
+export type Sound = Tool | 'pop' | 'shutter' | 'chime' | 'poke-left' | 'poke-right' | 'sneeze' | 'boing'
+  | 'giggle' | 'shake' | 'dress-up'
+
+const SAMPLES = import.meta.glob<string>('./sounds/*.mp3', { eager: true, query: '?url&no-inline', import: 'default' })
 
 // The shortest gap between two of the same sound, in seconds, so a held or dragged tool hums along instead of buzzing.
 export const SOUND_GAPS: Record<Sound, number> = {
-  brush: 0.12,
-  comb: 0.1,
+  brush: 0.22,
+  comb: 0.23,
   snip: 0.14,
-  grow: 0.22,
-  curl: 0.3,
-  crimp: 0.26,
-  soap: 0.16,
+  grow: 0.29,
+  curl: 0.37,
+  crimp: 0.36,
+  soap: 0.26,
   wash: 0.3,
   blower: 0.36,
-  color: 0.22,
+  color: 0.24,
   pop: 0.06,
   shutter: 0.3,
   chime: 0.09,
-  poke: 0.12,
-  sneeze: 0.9,
-  boing: 0.15,
-  giggle: 0.3,
+  'poke-left': 0.48,
+  'poke-right': 0.48,
+  sneeze: 1.15,
+  boing: 0.38,
+  giggle: 0.9,
+  shake: 0.67,
+  'dress-up': 0.1,
 }
 
 // Growing hair climbs up a happy little scale.
@@ -55,6 +61,7 @@ function glide(param: AudioParam, pitch: readonly number[], start: number, lengt
 export class SalonAudio {
   private context: AudioContext | null = null
   private noise: AudioBuffer | null = null
+  private samples: Map<string, Promise<AudioBuffer | null>> | null = null
   private heard = new Map<Sound, number>()
   private step = 0
 
@@ -68,6 +75,8 @@ export class SalonAudio {
       if (this.context !== context) return null
       throw error
     }
+    if (this.context !== context) return null
+    this.samples ??= new Map(Object.entries(SAMPLES).map(([name, url]) => [name, this.loadSample(context, url)]))
     return context
   }
 
@@ -78,16 +87,41 @@ export class SalonAudio {
     const last = this.heard.get(sound)
     if (last !== undefined && now - last < SOUND_GAPS[sound]) return
     this.heard.set(sound, now)
+    const sample = this.samples?.get(`./sounds/${sound}.mp3`)
+    const buffer = sample && await sample
+    if (this.context !== context || this.heard.get(sound) !== now) return
+    const start = context.currentTime
+    this.heard.set(sound, start)
     this.step += 1
-    this.voice(context, sound, now)
+    if (buffer) {
+      const source = context.createBufferSource()
+      source.buffer = buffer
+      source.connect(context.destination)
+      source.onended = () => source.disconnect()
+      source.start(start)
+    } else {
+      this.voice(context, sound, start)
+    }
   }
 
   async dispose(): Promise<void> {
     const context = this.context
     this.context = null
     this.noise = null
+    this.samples = null
     this.heard.clear()
     if (context && context.state !== 'closed') await context.close()
+  }
+
+  private async loadSample(context: AudioContext, url: string): Promise<AudioBuffer | null> {
+    try {
+      const response = await fetch(url)
+      if (!response.ok || this.context !== context) return null
+      return await context.decodeAudioData(await response.arrayBuffer())
+    } catch {
+      // Synthesized effects keep playing if a recording is missing or cannot be decoded.
+      return null
+    }
   }
 
   private voice(context: AudioContext, sound: Sound, now: number) {
@@ -123,6 +157,7 @@ export class SalonAudio {
         [0, 0.055, 0.1].forEach((at, bubble) => note({ at, pitch: [300 + (this.step + bubble) % 3 * 90, 900 + bubble * 150], length: 0.05, volume: 0.05 }))
         break
       case 'wash':
+      case 'shake':
         rush({ filter: 'highpass', pitch: [2600, 3200], q: 0.5, length: 0.34, volume: 0.05 })
         break
       case 'blower':
@@ -134,6 +169,7 @@ export class SalonAudio {
         note({ at: 0.12, pitch: [1320], length: 0.28, volume: 0.02 })
         break
       case 'pop':
+      case 'dress-up':
         note({ pitch: [360, 980], length: 0.08, volume: 0.08 })
         break
       case 'shutter':
@@ -145,7 +181,8 @@ export class SalonAudio {
       case 'chime':
         note({ pitch: [520, 780], length: 0.16, volume: 0.055 })
         break
-      case 'poke':
+      case 'poke-left':
+      case 'poke-right':
         note({ type: 'triangle', pitch: [880, 440], length: 0.12, volume: 0.07 })
         note({ at: 0.1, pitch: [660, 990], length: 0.1, volume: 0.04 })
         break

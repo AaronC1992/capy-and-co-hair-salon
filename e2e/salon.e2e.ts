@@ -98,7 +98,14 @@ test('starts with sound and high graphics, then remembers muting and low graphic
   await expect(game).toHaveAttribute('data-graphics', 'low')
 })
 
-test('reopens offline and loads the photo booth from the cache', async ({ context, page }) => {
+test('reopens offline with reaction audio and the photo booth', async ({ context, page }) => {
+  await context.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (when, offset, duration) {
+      start.call(this, when, offset, duration)
+      document.documentElement.dataset.sampleDuration = String(this.buffer?.duration ?? 0)
+    }
+  })
   await page.goto('./')
   await page.getByRole('button', { name: 'Settings and install' }).click()
   const settings = page.getByRole('dialog', { name: 'Make yourself comfortable.' })
@@ -109,7 +116,15 @@ test('reopens offline and loads the photo booth from the cache', async ({ contex
   const reopened = await context.newPage()
   const response = await reopened.goto('./')
   expect(response?.fromServiceWorker()).toBe(true)
-  await expect(reopened.getByTestId('styling-canvas')).toBeVisible()
+  const canvas = reopened.getByTestId('styling-canvas')
+  await expect(canvas).toBeVisible()
+  const nose = await canvas.evaluate((svg: SVGSVGElement) => {
+    const point = new DOMPoint(250, 292).matrixTransform(svg.getScreenCTM()!)
+    return { x: point.x, y: point.y }
+  })
+  await reopened.mouse.click(nose.x, nose.y)
+  await expect(canvas.locator('[data-reaction="sneeze"]')).toBeVisible()
+  await expect(reopened.locator('html')).toHaveAttribute('data-sample-duration', /^1\.1/)
   await reopened.getByRole('button', { name: 'Picture perfect!' }).click()
   await expect(reopened.getByRole('img', { name: 'Mochi in the photo booth' })).toBeVisible()
 })

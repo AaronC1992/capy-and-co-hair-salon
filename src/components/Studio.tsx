@@ -87,7 +87,7 @@ const CLIP_SLIDE = 6
 // Fingers aren't precise: dropping this close to the trash can still counts as dropping in it.
 const TRASH_REACH = 14
 
-const REACTION_SOUNDS: Record<Reaction, Sound> = { 'poked-left': 'poke', 'poked-right': 'poke', sneeze: 'sneeze', boop: 'boing', ticklish: 'giggle' }
+const REACTION_SOUNDS: Record<Reaction, Sound> = { 'poked-left': 'poke-left', 'poked-right': 'poke-right', sneeze: 'sneeze', boop: 'boing', ticklish: 'giggle' }
 
 // A finger on the capybara that might turn out to be a poke or a tickle. `busy` means the press already put on or
 // picked up a clip, or moved something being worn, so lifting it isn't a poke.
@@ -160,7 +160,7 @@ export function Studio({ look, tool, color, dye, decorating, clip, dispatch, onS
 
   function reactToStyling() {
     if (!reactionPlaying()) feel(decorating ? 'happy' : TOOL_MOODS[tool])
-    onStyle(decorating ? 'pop' : tool)
+    onStyle(decorating ? 'dress-up' : tool)
   }
 
   // A sneeze plays out before the next one, and a tickle carries on while the rubbing does; anything else starts over.
@@ -185,7 +185,7 @@ export function Studio({ look, tool, color, dye, decorating, clip, dispatch, onS
   // A soaked capybara shakes the water off once the spraying stops.
   function shakeOff() {
     feel('shake', 900)
-    onStyle('wash')
+    onStyle('shake')
   }
 
   function pointFromEvent(event: { clientX: number; clientY: number }): Point | null {

@@ -44,13 +44,20 @@ class FakeAudioContext {
     const context = this
     let band: { type: string; frequency: FakeParam } | null = null
     return Object.assign(new FakeNode(), {
-      buffer: null,
+      buffer: null as ArrayBuffer | null,
       onended: null,
       connect<T>(node: T) { band = node as typeof band; return node },
-      start(at: number) { context.started.push(`${band?.type} noise ${band?.frequency.steps.join('>')} at ${at.toFixed(3)}`) },
+      start(at: number) {
+        if (this.buffer instanceof ArrayBuffer) {
+          context.started.push(new TextDecoder().decode(this.buffer))
+        } else {
+          context.started.push(`${band?.type} noise ${band?.frequency.steps.join('>')} at ${at.toFixed(3)}`)
+        }
+      },
       stop() {},
     })
   }
+  async decodeAudioData(data: ArrayBuffer) { return data }
   async resume() { this.state = 'running' }
   async close() { this.state = 'closed' }
 }
@@ -62,6 +69,7 @@ afterEach(() => vi.unstubAllGlobals())
 describe('salon sounds', () => {
   it('gives every tool and every other moment a sound of its own', async () => {
     vi.stubGlobal('AudioContext', FakeAudioContext)
+    vi.stubGlobal('fetch', async (url: string) => new Response(url))
     const audio = new SalonAudio()
     const heard = new Map<Sound, string>()
     for (const sound of SOUNDS) {
@@ -71,17 +79,20 @@ describe('salon sounds', () => {
     }
     for (const sound of SOUNDS) expect(heard.get(sound), sound).not.toBe('')
     expect(new Set(heard.values()).size).toBe(SOUNDS.length)
-    expect(heard.get('snip')).toContain('highpass noise')
-    expect(heard.get('blower')).toContain('lowpass noise')
+    expect(heard.get('snip')).toContain('snip.mp3')
+    expect(heard.get('blower')).toContain('blower.mp3')
+    expect(heard.get('sneeze')).toContain('sneeze.mp3')
+    expect(heard.get('shutter')).toContain('highpass noise')
   })
 
   it('spaces out each sound so a held tool does not buzz, without holding up a different sound', async () => {
     vi.stubGlobal('AudioContext', FakeAudioContext)
+    vi.stubGlobal('fetch', async () => new Response(null, { status: 404 }))
     const audio = new SalonAudio()
     await audio.play('blower')
     const context = FakeAudioContext.last
     const whoosh = context.started.length
-    expect(whoosh).toBeGreaterThan(0)
+    expect(context.started[0]).toContain('lowpass noise')
     context.currentTime = SOUND_GAPS.blower / 2
     await audio.play('blower')
     expect(context.started).toHaveLength(whoosh)
